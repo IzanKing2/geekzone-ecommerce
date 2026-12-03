@@ -2,9 +2,7 @@
 
 E-commerce especializado en productos de **Marvel**, **Stray Kids** y **Fútbol**.
 
-Proyecto intermodular de **2º DAW** — IES Villa de Agüimes (Curso 2025/2026).
-
-**Equipo**: Izan, Saúl, Marisa
+Proyecto intermodular de **2º DAW** (IES Villa de Agüimes, curso 2025/2026), después ampliado y mejorado con foco en seguridad, calidad del código y gestión de pedidos. Ver [Créditos](#créditos).
 
 ---
 
@@ -296,6 +294,12 @@ docker-compose exec app php artisan config:clear
 
 ---
 
+## Créditos
+
+Proyecto desarrollado en equipo por **Izan, Saúl y Marisa** como proyecto intermodular de 2º DAW en el IES Villa de Agüimes (curso 2025/2026). Las mejoras posteriores (seguridad, tests, CI, gestión de pedidos) las ha realizado Izan.
+
+---
+
 ## Licencia
 
-Proyecto académico — IES Villa de Agüimes © 2025-2026
+[MIT](LICENSE) © 2025-2026 Equipo GeekZone (Izan, Saúl, Marisa).
