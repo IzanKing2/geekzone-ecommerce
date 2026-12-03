@@ -19,7 +19,7 @@ class AdminDashboardController extends Controller
         $totalUsuarios = User::count();
         $totalProductos = Product::count();
         $totalPedidos = Order::count();
-        $ingresosTotales = round(Order::sum('total'), 2);
+        $ingresosTotales = round(Order::where('status', '!=', 'cancelado')->sum('total'), 2);
 
         // ── Ventas por categoría ───────────────────────────────────
         $ventasPorCategoria = OrderDetail::select(
@@ -27,6 +27,8 @@ class AdminDashboardController extends Controller
             'categories.name',
             DB::raw('SUM(order_details.quantity * order_details.price) as total_ventas')
         )
+            ->join('orders', 'order_details.order_id', '=', 'orders.id')
+            ->where('orders.status', '!=', 'cancelado')
             ->join('products', 'order_details.product_id', '=', 'products.id')
             ->join('categories', 'products.category_id', '=', 'categories.id')
             ->groupBy('categories.id', 'categories.name')
@@ -41,6 +43,7 @@ class AdminDashboardController extends Controller
             DB::raw("DATE_FORMAT(created_at, '%b %Y') as mes_label"),
             DB::raw('SUM(total) as ingresos')
         )
+            ->where('status', '!=', 'cancelado')
             ->where('created_at', '>=', now()->subMonths(6))
             ->groupBy('mes', 'mes_label')
             ->orderBy('mes')
@@ -54,6 +57,7 @@ class AdminDashboardController extends Controller
             DB::raw('SUM(quantity) as total_vendido'),
             DB::raw('SUM(price * quantity) as ingresos_generados')
         )
+            ->whereHas('order', fn ($q) => $q->where('status', '!=', 'cancelado'))
             ->groupBy('product_id')
             ->orderByDesc('total_vendido')
             ->limit(5)
@@ -123,6 +127,8 @@ class AdminDashboardController extends Controller
             'products.category_id',
             DB::raw('SUM(order_details.quantity * order_details.price) as total_ventas')
         )
+            ->join('orders', 'order_details.order_id', '=', 'orders.id')
+            ->where('orders.status', '!=', 'cancelado')
             ->join('products', 'order_details.product_id', '=', 'products.id')
             ->groupBy('products.category_id')
             ->pluck('total_ventas', 'category_id');
@@ -152,7 +158,7 @@ class AdminDashboardController extends Controller
             'total_usuarios' => User::count(),
             'total_productos' => Product::count(),
             'total_pedidos' => Order::count(),
-            'ingresos_totales' => round(Order::sum('total'), 2),
+            'ingresos_totales' => round(Order::where('status', '!=', 'cancelado')->sum('total'), 2),
         ]);
     }
 
@@ -172,6 +178,7 @@ class AdminDashboardController extends Controller
             DB::raw("DATE_FORMAT(created_at, '%Y-%m') as mes"),
             DB::raw('SUM(total) as ingresos')
         )
+            ->where('status', '!=', 'cancelado')
             ->where('created_at', '>=', now()->subMonths(12))
             ->groupBy('mes')
             ->orderBy('mes')
@@ -199,6 +206,7 @@ class AdminDashboardController extends Controller
             DB::raw('SUM(quantity) as total_vendido'),
             DB::raw('SUM(price * quantity) as ingresos_generados')
         )
+            ->whereHas('order', fn ($q) => $q->where('status', '!=', 'cancelado'))
             ->groupBy('product_id')
             ->orderByDesc('total_vendido')
             ->limit(5)
@@ -222,7 +230,7 @@ class AdminDashboardController extends Controller
     #[OA\Response(response: 403, description: "No tienes permisos de administrador")]
     public function pedidosPorCliente()
     {
-        $pedidosPorCliente = Order::select(
+        $pedidosPorCliente = Order::where('status', '!=', 'cancelado')->select(
             'user_id',
             DB::raw('COUNT(*) as numero_pedidos'),
             DB::raw('SUM(total) as total_gastado')

@@ -8,6 +8,28 @@ Proyecto intermodular de **2º DAW** — IES Villa de Agüimes (Curso 2025/2026)
 
 ---
 
+## Capturas
+
+| Tienda | Catálogo con filtros |
+|:---:|:---:|
+| ![Home](docs/screenshots/home.png) | ![Catálogo](docs/screenshots/catalogo.png) |
+
+| Detalle de producto | Carrito |
+|:---:|:---:|
+| ![Producto](docs/screenshots/producto.png) | ![Carrito](docs/screenshots/carrito.png) |
+
+| Dashboard de administración | Gestión de productos (admin) |
+|:---:|:---:|
+| ![Dashboard](docs/screenshots/admin-dashboard.png) | ![Admin productos](docs/screenshots/admin-productos.png) |
+
+**Responsive** (móvil):
+
+| Carrito | Login |
+|:---:|:---:|
+| <img src="docs/screenshots/carrito-movil.png" width="260"> | <img src="docs/screenshots/login-movil.png" width="260"> |
+
+---
+
 ## Documentación del proyecto
 
 - **Memoria TFG (documento principal)**: [`docs/Memoria_TFG_GeekZone.md`](docs/Memoria_TFG_GeekZone.md)

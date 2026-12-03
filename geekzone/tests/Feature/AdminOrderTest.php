@@ -107,4 +107,23 @@ class AdminOrderTest extends TestCase
         $this->putJson("/api/admin/pedidos/{$order->id}/estado", ['status' => 'cancelado'], $this->loginAsAdmin())
             ->assertStatus(409);
     }
+
+    public function test_cancelled_orders_are_excluded_from_dashboard_stats(): void
+    {
+        $order = $this->makeOrder('enviado');
+        $cancelled = Order::create(['user_id' => $order->user_id, 'status' => 'cancelado', 'total' => 500]);
+        OrderDetail::create(['order_id' => $cancelled->id, 'product_id' => $order->details()->first()->product_id, 'quantity' => 10, 'price' => 50]);
+        $headers = $this->loginAsAdmin();
+
+        $this->getJson('/api/admin/dashboard/resumen', $headers)
+            ->assertOk()
+            ->assertJsonPath('data.ingresos_totales', 89.97);
+
+        $top = $this->getJson('/api/admin/dashboard/top-productos', $headers)->assertOk()->json('data.top_productos');
+        $this->assertEquals(3, $top[0]['total_vendido']);
+
+        $this->getJson('/api/admin/dashboard/pedidos-por-cliente', $headers)
+            ->assertOk()
+            ->assertJsonPath('data.pedidos_por_cliente.0.numero_pedidos', 1);
+    }
 }
