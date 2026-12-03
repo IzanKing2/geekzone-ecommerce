@@ -46,3 +46,13 @@ const Auth = (() => {
 
     return { getToken, getRole, setToken, clear, isLoggedIn };
 })();
+
+/**
+ * Escapa texto para insertarlo de forma segura en plantillas con innerHTML.
+ * Usar siempre con datos que vengan de la API (nombres, categorías, etc.).
+ */
+function escapeHtml(value) {
+    return String(value ?? '').replace(/[&<>"']/g, ch => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[ch]));
+}

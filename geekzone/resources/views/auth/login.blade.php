@@ -102,7 +102,8 @@
         
         const data = {
             email: document.getElementById('email').value,
-            password: document.getElementById('password').value
+            password: document.getElementById('password').value,
+            recaptcha_token: grecaptcha.getResponse()
         };
 
         const response = await fetch('/api/login', {

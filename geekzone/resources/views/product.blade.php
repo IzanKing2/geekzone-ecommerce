@@ -86,7 +86,7 @@
         <div class="guarantees">
             <div class="g-item"><span class="gi">🚚</span><p>Envío gratis desde 50€</p></div>
             <div class="g-item"><span class="gi">↩️</span><p>Devolución 30 días</p></div>
-            <div class="g-item"><span class="gi">🔒</span><p>Pago seguro</p></div>
+            <div class="g-item"><span class="gi">🔒</span><p>Pago simulado (demo)</p></div>
         </div>
 
     </div>

@@ -233,7 +233,7 @@ geekzone-ecommerce/
     │   │   ├── Controllers/
     │   │   │   ├── Api/                 ← 8 controladores REST
     │   │   │   ├── AdminDashboardController.php
-    │   │   │   ├── AplicationController.php
+    │   │   │   ├── ApplicationController.php
     │   │   │   └── AuthController.php
     │   │   └── Middleware/
     │   │       ├── JwtMiddleware.php

@@ -21,8 +21,8 @@ class AuthTest extends TestCase
             'surname'               => 'Apellido Nuevo',
             'username'              => 'nuevo_usuario',
             'email'                 => 'nuevo@geekzone.com',
-            'password'              => 'test123',
-            'password_confirmation' => 'test123',
+            'password'              => 'test1234',
+            'password_confirmation' => 'test1234',
         ]);
 
         $response->assertStatus(201)
@@ -51,8 +51,8 @@ class AuthTest extends TestCase
         $response = $this->postJson('/api/register', [
             'name' => 'Otro Usuario',
             'email' => 'test@geekzone.com',
-            'password' => 'test123',
-            'password_confirmation' => 'test123',
+            'password' => 'test1234',
+            'password_confirmation' => 'test1234',
         ]);
 
         $response->assertStatus(422)

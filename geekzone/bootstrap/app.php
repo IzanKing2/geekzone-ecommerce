@@ -12,7 +12,10 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // El JWT ya va firmado; la cookie la emite la API (sin EncryptCookies).
+        $middleware->encryptCookies(except: ['jwt']);
         $middleware->alias([
+            'admin.web' => \App\Http\Middleware\AdminWebMiddleware::class,
             'jwt.auth' => \App\Http\Middleware\JwtMiddleware::class,
             'admin' => \App\Http\Middleware\CheckAdminRole::class,
         ]);

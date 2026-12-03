@@ -90,13 +90,13 @@ class ProfileController extends Controller
             ];
 
             if ($request->filled('password')) {
-                $reglas['password'] = 'string|min:6|confirmed';
+                $reglas['password'] = 'string|min:8|confirmed';
             }
 
             $validator = Validator::make($request->all(), $reglas, [
                 'username.unique' => 'Ese nombre de usuario ya está en uso.',
                 'email.unique' => 'El email ya está registrado.',
-                'password.min' => 'La contraseña debe tener al menos 6 caracteres.',
+                'password.min' => 'La contraseña debe tener al menos 8 caracteres.',
                 'password.confirmed' => 'Las contraseñas no coinciden.',
             ]);
 

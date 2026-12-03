@@ -48,7 +48,7 @@ geekzone/
 ├── app/Http/Controllers/
 │   ├── Api/                    ← Controladores de la API REST
 │   ├── AdminDashboardController.php
-│   ├── AplicationController.php
+│   ├── ApplicationController.php
 │   └── AuthController.php
 ├── app/Models/                 ← User, Product, Category, Cart, Order, OrderDetail, Favorite
 ├── app/Http/Middleware/        ← JwtMiddleware, CheckAdminRole

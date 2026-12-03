@@ -6,7 +6,7 @@ use App\Models\Category;
 use App\Models\Product;
 use Illuminate\Http\Request;
 
-class AplicationController
+class ApplicationController
 {
     public function index(Request $request)
     {

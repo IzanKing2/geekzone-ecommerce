@@ -12,7 +12,7 @@ class ImageController extends Controller
     #[OA\Post(
         path: "/api/imagenes",
         summary: "Subir imagen",
-        description: "Sube una imagen al servidor y devuelve la URL pública. Requiere token JWT.",
+        description: "Sube una imagen al servidor y devuelve la URL pública. Requiere token JWT con rol de administrador.",
         tags: ["Imágenes"],
         security: [["bearerAuth" => []]]
     )]
@@ -48,11 +48,11 @@ class ImageController extends Controller
     public function store(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'image' => 'required|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
+            'image' => 'required|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
         ], [
             'image.required' => 'La imagen es requerida.',
             'image.image' => 'La imagen debe ser un archivo válido.',
-            'image.mimes' => 'La imagen debe ser un archivo de tipo: jpeg, png, jpg, gif, svg.',
+            'image.mimes' => 'La imagen debe ser un archivo de tipo: jpeg, png, jpg, gif, webp.',
             'image.max' => 'La imagen debe ser menor a 2MB.',
         ]);
 
@@ -64,7 +64,7 @@ class ImageController extends Controller
         }
 
         $image = $request->file('image');
-        $imageName = time() . '.' . $image->getClientOriginalExtension();
+        $imageName = \Illuminate\Support\Str::uuid() . '.' . $image->guessExtension();
 
         $ruta = $image->storeAs('images', $imageName, 'public');
 

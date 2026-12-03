@@ -57,7 +57,7 @@ geekzone/
 │   │   │   ├── FavoriteController.php
 │   │   │   └── ImageController.php
 │   │   ├── AdminDashboardController.php  ← API admin + renderiza vistas admin
-│   │   ├── AplicationController.php      ← Renderiza vistas públicas
+│   │   ├── ApplicationController.php      ← Renderiza vistas públicas
 │   │   └── AuthController.php            ← Renderiza vistas de login/registro
 │   ├── Models/
 │   │   ├── User.php

@@ -48,6 +48,13 @@ abstract class Controller
      */
     protected function errorResponse(string $message, int $status = 400, ?array $errors = null)
     {
+        // Los detalles de excepciones se registran en log; solo se exponen con APP_DEBUG.
+        if (isset($errors['exception']) && !config('app.debug')) {
+            \Illuminate\Support\Facades\Log::error($message, ['exception' => $errors['exception']]);
+            unset($errors['exception']);
+            $errors = $errors ?: null;
+        }
+
         return response()->json([
             'success' => false,
             'message' => $message,

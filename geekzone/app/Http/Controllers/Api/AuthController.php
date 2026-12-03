@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Api;
 
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Validator;
 use PHPOpenSourceSaver\JWTAuth\Facades\JWTAuth;
 use OpenApi\Attributes as OA;
@@ -12,6 +14,8 @@ use OpenApi\Attributes as OA;
 
 class AuthController extends Controller
 {
+    public const COOKIE = 'jwt';
+
     #[OA\Post(
         path: "/api/register",
         summary: "Registrar un usuario",
@@ -38,19 +42,20 @@ class AuthController extends Controller
         $validator = Validator::make($request->all(), [
             'name' => 'required|string|max:255',
             'surname' => 'required|string|max:255',
-            'username' => 'required|string|max:255',
+            'username' => 'required|string|max:255|unique:users',
             'email' => 'required|string|email|max:255|unique:users',
-            'password' => 'required|string|min:6|confirmed',
+            'password' => 'required|string|min:8|confirmed',
         ], [
             // Mensajes de error personalizados en español
             'name.required' => 'El nombre es obligatorio.',
             'surname.required' => 'El apellido es obligatorio.',
             'username.required' => 'El nombre de usuario es obligatorio.',
+            'username.unique' => 'Este nombre de usuario ya está en uso.',
             'email.required' => 'El email es obligatorio.',
             'email.email' => 'El formato del email no es válido.',
             'email.unique' => 'Este email ya está registrado.',
             'password.required' => 'La contraseña es obligatoria.',
-            'password.min' => 'La contraseña debe tener al menos 6 caracteres.',
+            'password.min' => 'La contraseña debe tener al menos 8 caracteres.',
             'password.confirmed' => 'Las contraseñas no coinciden.',
         ]);
 
@@ -61,24 +66,28 @@ class AuthController extends Controller
             ], 422);
         }
 
+        if (!$this->verifyRecaptcha($request)) {
+            return response()->json(['message' => 'Verificación captcha fallida.'], 422);
+        }
+
         $user = User::create([
             'name' => $request->name,
             'surname' => $request->surname,
             'username' => $request->username,
             'email' => $request->email,
             'password' => $request->password,
-            'rol' => 'user', // Por defecto, todos son clientes
+            'role' => 'user', // Por defecto, todos son clientes
         ]);
 
         // Generar token JWT para el usuario recién creado
         $token = JWTAuth::fromUser($user);
 
-        return response()->json([
+        return $this->withSessionCookie(response()->json([
             'message' => '¡Usuario registrado correctamente!',
             'user' => $user,
             'token' => $token,
             'type' => 'Bearer',
-        ], 201);
+        ], 201), $token);
     }
 
     #[OA\Post(
@@ -128,6 +137,10 @@ class AuthController extends Controller
             ], 422);
         }
 
+        if (!$this->verifyRecaptcha($request)) {
+            return response()->json(['message' => 'Verificación captcha fallida.'], 422);
+        }
+
         // Intentar autenticar con email y password
         $credentials = $request->only('email', 'password');
         $token = Auth::attempt($credentials);
@@ -140,12 +153,12 @@ class AuthController extends Controller
 
         $token = JWTAuth::fromUser(Auth::user());
 
-        return response()->json([
+        return $this->withSessionCookie(response()->json([
             'message' => '¡Inicio de sesión exitoso!',
             'user' => Auth::user(),
             'token' => $token,
             'type' => 'Bearer',
-        ]);
+        ]), $token);
     }
 
     #[OA\Post(
@@ -159,10 +172,59 @@ class AuthController extends Controller
     #[OA\Response(response: 401, description: "No autorizado. Token inválido o no existe")]
     public function logout()
     {
-        Auth::logout();
+        try {
+            JWTAuth::parseToken()->invalidate();
+        } catch (\Throwable $e) {
+            // Token ya inválido o expirado: se cierra la sesión igualmente.
+        }
 
         return response()->json([
             'message' => 'Sesión cerrada correctamente.',
-        ]);
+        ])->withCookie(cookie()->forget(self::COOKIE));
+    }
+
+    /**
+     * Cookie HttpOnly con el JWT: permite que las páginas /admin (renderizadas
+     * en servidor) validen la sesión sin exponer el token a JavaScript.
+     */
+    private function withSessionCookie(JsonResponse $response, string $token): JsonResponse
+    {
+        return $response->withCookie(cookie(
+            self::COOKIE,
+            $token,
+            (int) config('jwt.ttl', 60),
+            '/',
+            null,
+            request()->isSecure(),
+            true,
+            false,
+            'lax'
+        ));
+    }
+
+    /** Valida el captcha en servidor. Sin clave secreta configurada (dev/tests) se omite. */
+    private function verifyRecaptcha(Request $request): bool
+    {
+        $secret = config('services.recaptcha.secret_key');
+        if (!$secret) {
+            return true;
+        }
+
+        $captcha = $request->input('recaptcha_token');
+        if (!$captcha) {
+            return false;
+        }
+
+        try {
+            $result = Http::asForm()->timeout(5)->post('https://www.google.com/recaptcha/api/siteverify', [
+                'secret' => $secret,
+                'response' => $captcha,
+                'remoteip' => $request->ip(),
+            ]);
+
+            return (bool) $result->json('success');
+        } catch (\Throwable $e) {
+            return false;
+        }
     }
 }

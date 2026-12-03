@@ -24,14 +24,14 @@ Proyecto intermodular de **2º DAW** — IES Villa de Agüimes (Curso 2025/2026)
 
 | Componente | Tecnología |
 |------------|-----------|
-| **Backend** | Laravel (PHP 8.2) |
+| **Backend** | Laravel 12 (PHP 8.2+; la imagen Docker usa PHP 8.4) |
 | **Base de datos** | MySQL 8.0 |
 | **Autenticación** | JWT (`php-open-source-saver/jwt-auth`) |
 | **Frontend** | Blade + HTML5 + CSS nativo + JavaScript (async/await) |
 | **Servidor web** | Nginx |
 | **Contenedores** | Docker + Docker Compose |
 | **Documentación API** | Swagger UI (`darkaonline/l5-swagger`) |
-| **Seguridad extra** | Google reCAPTCHA v2 en login y registro |
+| **Seguridad** | reCAPTCHA v2 verificado en servidor, JWT (cabecera + cookie HttpOnly para `/admin`), rate limiting, escapado de HTML en el cliente |
 
 ---
 
@@ -50,7 +50,7 @@ git clone <url-del-repositorio>
 cd geekzone-ecommerce
 
 # 2. Copiar el archivo de configuración
-cp .env.example geekzone/.env
+cp geekzone/.env.example geekzone/.env
 
 # 3. Levantar los contenedores Docker
 docker-compose up -d --build
@@ -88,6 +88,18 @@ docker-compose exec app php artisan l5-swagger:generate
 | Admin | admin@geekzone.com | admin123 |
 | Cliente | user@geekzone.com | user123 |
 
+> ⚠️ Credenciales y configuración de Docker (MySQL `root/root`, phpMyAdmin expuesto) **solo para desarrollo local**. No uses el seeder ni este `docker-compose.yml` tal cual en producción.
+
+---
+
+## Estado del proyecto
+
+**Implementado**: catálogo con filtros y paginación, detalle de producto, carrito persistente, pedidos con control de stock transaccional, favoritos, perfil de usuario, panel de administración (CRUD de productos y categorías, dashboard de ventas), API REST documentada con Swagger y tests de feature.
+
+**Simulado / fuera de alcance**: no hay pasarela de pago (el pedido se crea sin cobro), ni dirección de envío, ni emails transaccionales.
+
+**Ideas futuras**: gestión de pedidos y estados desde el panel admin, recuperación de contraseña, pasarela de pago (Stripe), CI con GitHub Actions.
+
 ---
 
 ## Estructura del Proyecto
@@ -104,7 +116,7 @@ geekzone-ecommerce/
 │   │   ├── Http/Controllers/    # Controladores web y API
 │   │   │   ├── Api/             # Controladores de la API REST
 │   │   │   ├── AdminDashboardController.php
-│   │   │   ├── AplicationController.php
+│   │   │   ├── ApplicationController.php
 │   │   │   └── AuthController.php
 │   │   ├── Models/              # User, Product, Category, Cart, Order, OrderDetail, Favorite
 │   │   └── Http/Middleware/     # JwtMiddleware, CheckAdminRole
@@ -121,7 +133,6 @@ geekzone-ecommerce/
 │   │   ├── product.blade.php    # Detalle de producto
 │   │   ├── favorites.blade.php  # Favoritos
 │   │   ├── userPanel.blade.php  # Panel de usuario
-│   │   └── welcome.blade.php    # Página de inicio
 │   ├── public/css/              # Hojas de estilo por sección
 │   ├── routes/
 │   │   ├── api.php              # Endpoints REST
