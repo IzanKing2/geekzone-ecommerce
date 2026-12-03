@@ -473,7 +473,7 @@
         return `<div class="wish-card${!inStock?' out-of-stock':''}">
             <div class="wish-img" style="position:relative">
                 ${imgContent}
-                <button class="wish-remove" title="Quitar de favoritos" data-product-id="${p.id}">♡</button>
+                <button class="wish-remove" aria-label="Quitar de favoritos" title="Quitar de favoritos" data-product-id="${p.id}">♡</button>
                 ${stockTag}
             </div>
             <div class="wish-info">

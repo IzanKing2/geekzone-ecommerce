@@ -255,3 +255,12 @@ select.form-control option {
     padding: 1rem 2.5rem;
     font-size: 1.05rem
 }
+/* ══════════════════════════════════════
+   RESPONSIVE
+══════════════════════════════════════ */
+@media (max-width:520px){
+  .auth-page{padding:1rem}
+  .form-row{grid-template-columns:1fr}
+  .auth-page::after{width:320px;height:320px}
+  .g-recaptcha{transform:scale(.88);transform-origin:center}
+}

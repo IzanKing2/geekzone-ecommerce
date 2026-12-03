@@ -727,7 +727,7 @@
     function setPickerImage(prefix, url, filename) {
         document.getElementById(`${prefix}-image`).value = url;
         const preview = document.getElementById(`${prefix}-img-preview`);
-        preview.innerHTML = `<img src="${url}" onerror="this.parentElement.textContent='📦'">`;
+        preview.innerHTML = `<img src="${escapeHtml(url)}" alt="" onerror="this.parentElement.textContent='📦'">`;
         document.getElementById(`${prefix}-img-name`).textContent = filename || url.split('/').pop();
         document.getElementById(`${prefix}-img-hint`).textContent = 'Imagen cargada · Haz clic para cambiar';
         const area = document.getElementById(`${prefix}-picker-area`);

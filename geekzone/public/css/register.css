@@ -232,3 +232,12 @@ select.form-control option {
     color: var(--grey);
     font-family: 'Barlow Condensed', sans-serif;
 }
+/* ══════════════════════════════════════
+   RESPONSIVE
+══════════════════════════════════════ */
+@media (max-width:520px){
+  .auth-page{padding:1rem}
+  .form-row{grid-template-columns:1fr}
+  .auth-page::after{width:320px;height:320px}
+  .g-recaptcha{transform:scale(.88);transform-origin:center}
+}

@@ -164,3 +164,16 @@ select.form-control option{background:var(--mid)}
 .btn-gold:hover{background:#e6c200;transform:translateY(-2px)}
 .btn-lg{padding:1rem 2.5rem;font-size:1.05rem}
 .btn-block{width:100%}
+/* ══════════════════════════════════════
+   RESPONSIVE
+══════════════════════════════════════ */
+@media (max-width:900px){
+  .cart-layout{grid-template-columns:1fr}
+  .page-header{padding:6rem 5vw 2rem}
+  .section{padding:3rem 5vw}
+}
+@media (max-width:520px){
+  .cart-item{grid-template-columns:64px 1fr;gap:.75rem}
+  .cart-thumb{width:64px;height:64px}
+  .cart-item-right{grid-column:1 / -1;display:flex;justify-content:space-between;align-items:center;text-align:left}
+}
