@@ -51,6 +51,8 @@ cd geekzone-ecommerce
 
 # 2. Copiar el archivo de configuración
 cp geekzone/.env.example geekzone/.env
+# Para desarrollo local, en geekzone/.env pon APP_ENV=local y APP_URL=http://localhost:8080
+# (DB_PASSWORD ya coincide con docker-compose.yml)
 
 # 3. Levantar los contenedores Docker
 docker-compose up -d --build
