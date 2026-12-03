@@ -184,15 +184,23 @@
                                 <td style="padding:.75rem 1rem">
                                     @php
                                         $statusMap = [
-                                            'pending'   => ['Pendiente',  'background:rgba(212,175,55,.15);color:#d4af37;border:1px solid rgba(212,175,55,.3)'],
-                                            'paid'      => ['Pagado',     'background:rgba(26,127,55,.15);color:#2da44e;border:1px solid rgba(26,127,55,.3)'],
-                                            'shipped'   => ['Enviado',    'background:rgba(0,71,171,.15);color:var(--cobalt-light);border:1px solid rgba(0,71,171,.3)'],
-                                            'delivered' => ['Entregado',  'background:rgba(26,127,55,.2);color:#2da44e;border:1px solid rgba(26,127,55,.4)'],
-                                            'cancelled' => ['Cancelado',  'background:rgba(185,28,28,.15);color:#f87171;border:1px solid rgba(185,28,28,.3)'],
+                                            'pendiente'  => ['Pendiente',  'background:rgba(212,175,55,.15);color:#d4af37;border:1px solid rgba(212,175,55,.3)'],
+                                            'procesando' => ['Procesando',     'background:rgba(26,127,55,.15);color:#2da44e;border:1px solid rgba(26,127,55,.3)'],
+                                            'enviado'    => ['Enviado',    'background:rgba(0,71,171,.15);color:var(--cobalt-light);border:1px solid rgba(0,71,171,.3)'],
+                                            'entregado'  => ['Entregado',  'background:rgba(26,127,55,.2);color:#2da44e;border:1px solid rgba(26,127,55,.4)'],
+                                            'cancelado'  => ['Cancelado',  'background:rgba(185,28,28,.15);color:#f87171;border:1px solid rgba(185,28,28,.3)'],
                                         ];
                                         [$label, $style] = $statusMap[$pedido->status] ?? [$pedido->status, 'background:rgba(156,163,175,.1);color:var(--grey)'];
                                     @endphp
                                     <span style="display:inline-block;font-family:'Barlow Condensed',sans-serif;font-size:.68rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;padding:.2rem .65rem;border-radius:3px;{{ $style }}">{{ $label }}</span>
+                                    @if(!in_array($pedido->status, ['entregado', 'cancelado']))
+                                    <select class="order-status" data-id="{{ $pedido->id }}" data-current="{{ $pedido->status }}" aria-label="Cambiar estado del pedido #{{ $pedido->id }}"
+                                        style="margin-left:.5rem;background:var(--mid);color:var(--white);border:1px solid var(--border);border-radius:4px;padding:.2rem .4rem;font-size:.78rem">
+                                        @foreach(['pendiente', 'procesando', 'enviado', 'entregado', 'cancelado'] as $st)
+                                        <option value="{{ $st }}" @selected($st === $pedido->status)>{{ ucfirst($st) }}</option>
+                                        @endforeach
+                                    </select>
+                                    @endif
                                 </td>
                                 <td style="padding:.75rem 1.5rem;text-align:right;font-family:'Bebas Neue',sans-serif;font-size:1.1rem;color:var(--gold)">{{ number_format($pedido->total, 2, ',', '.') }}€</td>
                             </tr>
@@ -212,6 +220,35 @@
 </div>
 
 <script>
+    document.querySelectorAll('.order-status').forEach(sel => {
+        sel.addEventListener('change', async () => {
+            const next = sel.value;
+            if (next === 'cancelado' && !confirm('¿Cancelar el pedido #' + sel.dataset.id + '? Se devolverá el stock.')) {
+                sel.value = sel.dataset.current;
+                return;
+            }
+            sel.disabled = true;
+            try {
+                const res = await fetch('/api/admin/pedidos/' + sel.dataset.id + '/estado', {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'Authorization': `Bearer ${Auth.getToken()}`
+                    },
+                    body: JSON.stringify({ status: next })
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.message || 'Error al actualizar el pedido');
+                window.location.reload();
+            } catch (err) {
+                alert(err.message);
+                sel.value = sel.dataset.current;
+                sel.disabled = false;
+            }
+        });
+    });
+
     document.getElementById('admin-logout')?.addEventListener('click', async (e) => {
         e.preventDefault();
         try {

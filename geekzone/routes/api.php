@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AdminDashboardController;
+use App\Http\Controllers\Api\AdminOrderController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CartController;
 use App\Http\Controllers\Api\CategoryController;
@@ -66,6 +67,10 @@ Route::middleware([JwtMiddleware::class, 'admin'])->group(function () {
     Route::get('/admin/dashboard/ingresos', [AdminDashboardController::class, 'ingresos']);
     Route::get('/admin/dashboard/top-productos', [AdminDashboardController::class, 'topProductos']);
     Route::get('/admin/dashboard/pedidos-por-cliente', [AdminDashboardController::class, 'pedidosPorCliente']);
+
+    // ———— Gestión de pedidos —————————————————————————————————
+    Route::get("/admin/pedidos", [AdminOrderController::class, "index"]);
+    Route::put("/admin/pedidos/{id}/estado", [AdminOrderController::class, "updateStatus"]);
 
     // ———— CRUD Categorías —————————————————————————————————
     Route::post('/categorias', [CategoryController::class, 'store']);

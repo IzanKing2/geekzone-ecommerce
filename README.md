@@ -96,11 +96,11 @@ docker-compose exec app php artisan l5-swagger:generate
 
 ## Estado del proyecto
 
-**Implementado**: catálogo con filtros y paginación, detalle de producto, carrito persistente, pedidos con control de stock transaccional, favoritos, perfil de usuario, panel de administración (CRUD de productos y categorías, dashboard de ventas), API REST documentada con Swagger y tests de feature.
+**Implementado**: gestión de pedidos y estados desde el admin, catálogo con filtros y paginación, detalle de producto, carrito persistente, pedidos con control de stock transaccional, favoritos, perfil de usuario, panel de administración (CRUD de productos y categorías, dashboard de ventas), API REST documentada con Swagger y tests de feature.
 
 **Simulado / fuera de alcance**: no hay pasarela de pago (el pedido se crea sin cobro), ni dirección de envío, ni emails transaccionales.
 
-**Ideas futuras**: gestión de pedidos y estados desde el panel admin, recuperación de contraseña, pasarela de pago (Stripe), CI con GitHub Actions.
+**Ideas futuras**: recuperación de contraseña, pasarela de pago (Stripe), página de detalle de pedido para el cliente, emails transaccionales.
 
 ---
 
@@ -199,6 +199,8 @@ geekzone-ecommerce/
 | Método | Endpoint | Descripción |
 |--------|----------|-------------|
 | `GET` | `/api/admin/dashboard/resumen` | Estadísticas generales |
+| `GET` | `/api/admin/pedidos` | Todos los pedidos (paginados, filtro `?status=`) |
+| `PUT` | `/api/admin/pedidos/{id}/estado` | Cambiar estado (cancelar devuelve el stock; `entregado`/`cancelado` son finales) |
 | `GET` | `/api/admin/dashboard/ingresos` | Ingresos totales |
 | `GET` | `/api/admin/dashboard/top-productos` | Productos más vendidos |
 | `GET` | `/api/admin/dashboard/pedidos-por-cliente` | Pedidos agrupados por cliente |

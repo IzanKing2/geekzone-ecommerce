@@ -115,6 +115,123 @@
                 ]
             }
         },
+        "/api/admin/pedidos": {
+            "get": {
+                "tags": [
+                    "Pedidos (Administrador)"
+                ],
+                "summary": "Listar todos los pedidos (Administrador)",
+                "description": "Devuelve los pedidos de todos los clientes, paginados. Filtro opcional por estado. Requiere token JWT con rol de administrador.",
+                "operationId": "cf7fa4562b4cf7c2bb179b9539cf2aa8",
+                "parameters": [
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "pendiente",
+                                "procesando",
+                                "enviado",
+                                "entregado",
+                                "cancelado"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 15
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Pedidos obtenidos correctamente"
+                    },
+                    "401": {
+                        "description": "No autorizado. Token inválido o no existe"
+                    },
+                    "403": {
+                        "description": "No tienes permisos de administrador"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/admin/pedidos/{id}/estado": {
+            "put": {
+                "tags": [
+                    "Pedidos (Administrador)"
+                ],
+                "summary": "Cambiar el estado de un pedido (Administrador)",
+                "description": "Cambia el estado de un pedido. Los pedidos entregados o cancelados no pueden modificarse. Al cancelar, el stock se devuelve. Requiere token JWT con rol de administrador.",
+                "operationId": "23c0492edd85a59d95cf798f0e653705",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "status"
+                                ],
+                                "properties": {
+                                    "status": {
+                                        "type": "string",
+                                        "example": "enviado",
+                                        "enum": [
+                                            "pendiente",
+                                            "procesando",
+                                            "enviado",
+                                            "entregado",
+                                            "cancelado"
+                                        ]
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Estado actualizado correctamente"
+                    },
+                    "404": {
+                        "description": "Pedido no encontrado"
+                    },
+                    "409": {
+                        "description": "El pedido está en un estado final"
+                    },
+                    "422": {
+                        "description": "Estado inválido"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
         "/api/register": {
             "post": {
                 "tags": [
@@ -758,7 +875,7 @@
                     "Imágenes"
                 ],
                 "summary": "Subir imagen",
-                "description": "Sube una imagen al servidor y devuelve la URL pública. Requiere token JWT.",
+                "description": "Sube una imagen al servidor y devuelve la URL pública. Requiere token JWT con rol de administrador.",
                 "operationId": "9989b3de9d998fc535f86f1ddef79c1f",
                 "requestBody": {
                     "required": true,
@@ -1260,6 +1377,10 @@
         {
             "name": "Dashboard (Administrador)",
             "description": "Dashboard (Administrador)"
+        },
+        {
+            "name": "Pedidos (Administrador)",
+            "description": "Pedidos (Administrador)"
         },
         {
             "name": "Auth",
