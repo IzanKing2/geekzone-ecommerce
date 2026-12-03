@@ -57,10 +57,7 @@ class ImageController extends Controller
         ]);
 
         if ($validator->fails()) {
-            return response()->json([
-                'message' => 'Error de validación.',
-                'errors' => $validator->errors(),
-            ], 422);
+            return $this->validationErrorResponse($validator->errors());
         }
 
         $image = $request->file('image');
@@ -71,9 +68,6 @@ class ImageController extends Controller
         $publicPath = Storage::url($ruta);
 
 
-        return response()->json([
-            'message' => 'Imagen subida correctamente.',
-            'image' => $publicPath,
-        ], 200);
+        return $this->successResponse(['image' => $publicPath], 'Imagen subida correctamente.');
     }
 }

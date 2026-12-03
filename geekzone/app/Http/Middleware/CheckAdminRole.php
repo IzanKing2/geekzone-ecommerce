@@ -20,7 +20,10 @@ class CheckAdminRole
 
         if (!$user || $user->role !== 'admin') {
             return response()->json([
+                'success' => false,
                 'message' => 'Acceso denegado: debes ser administrador para acceder a este recurso',
+                'data' => null,
+                'errors' => null,
             ], 403);
         }
 

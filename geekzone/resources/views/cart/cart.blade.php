@@ -213,8 +213,8 @@
       const res = await apiFetch('/api/carrito');
       if (!res.ok) { showToast('Error al cargar el carrito', '#c0392b'); return; }
       const data = await res.json();
-      currentCartItems = data.cart;
-      renderCart(data.cart);
+      currentCartItems = data.data.cart;
+      renderCart(data.data.cart);
     }
 
     async function changeQty(id, newQty) {
@@ -245,7 +245,7 @@
       const data = await res.json().catch(() => ({}));
 
       if (res.ok) {
-        const order = data.data?.order ?? data.order ?? {};
+        const order = data.data?.order ?? {};
         // Ocultar todo el layout y mostrar confirmación
         document.getElementById('cart-layout').style.display = 'none';
         document.getElementById('success-order-id').textContent = order.id ? `#${String(order.id).padStart(4, '0')}` : '';

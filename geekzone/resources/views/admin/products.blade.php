@@ -805,7 +805,7 @@
                 return;
             }
 
-            setPickerImage(prefix, json.image, file.name);
+            setPickerImage(prefix, json.data.image, file.name);
         } catch (e) {
             area.classList.remove('uploading');
             pickerError(prefix, 'Error de red. Comprueba la conexión e inténtalo de nuevo.');

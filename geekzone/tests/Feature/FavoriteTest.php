@@ -27,11 +27,11 @@ class FavoriteTest extends TestCase
 
         $this->postJson('/api/favoritos', ['product_id' => $productId], $headers)
             ->assertStatus(201)
-            ->assertJsonPath('favorite.product_id', $productId);
+            ->assertJsonPath('data.favorite.product_id', $productId);
 
         $this->getJson('/api/favoritos', $headers)
             ->assertOk()
-            ->assertJsonPath('count', 1);
+            ->assertJsonPath('data.count', 1);
 
         $this->assertDatabaseHas('favorites', ['product_id' => $productId]);
     }
@@ -77,7 +77,7 @@ class FavoriteTest extends TestCase
 
         $adminHeaders = $this->loginAsAdmin();
 
-        $this->getJson('/api/favoritos', $adminHeaders)->assertOk()->assertJsonPath('count', 0);
+        $this->getJson('/api/favoritos', $adminHeaders)->assertOk()->assertJsonPath('data.count', 0);
         $this->deleteJson("/api/favoritos/{$productId}", [], $adminHeaders)->assertStatus(404);
     }
 }

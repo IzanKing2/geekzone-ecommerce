@@ -6,6 +6,7 @@ use App\Models\Favorite;
 use App\Models\Product;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Validator;
 use OpenApi\Attributes as OA;
 
 class FavoriteController extends Controller
@@ -35,7 +36,7 @@ class FavoriteController extends Controller
             ->latest()
             ->get();
 
-        return response()->json([
+        return $this->successResponse([
             'favorites' => $favorites,
             'count' => $favorites->count(),
         ]);
@@ -62,19 +63,23 @@ class FavoriteController extends Controller
     #[OA\Response(response: 409, description: "El producto ya está en favoritos")]
     public function store(Request $request)
     {
-        $request->validate([
+        $validator = Validator::make($request->all(), [
             'product_id' => 'required|integer|exists:products,id',
         ], [
             'product_id.required' => 'El producto es requerido.',
             'product_id.exists' => 'El producto no existe.',
         ]);
 
+        if ($validator->fails()) {
+            return $this->validationErrorResponse($validator->errors());
+        }
+
         $exists = Favorite::where('user_id', Auth::id())
             ->where('product_id', $request->product_id)
             ->exists();
 
         if ($exists) {
-            return response()->json(['message' => 'El producto ya está en favoritos.'], 409);
+            return $this->errorResponse('El producto ya está en favoritos.', 409);
         }
 
         $favorite = Favorite::create([
@@ -84,10 +89,7 @@ class FavoriteController extends Controller
 
         $favorite->load('product.category');
 
-        return response()->json([
-            'message' => 'Producto añadido a favoritos.',
-            'favorite' => $favorite,
-        ], 201);
+        return $this->successResponse(['favorite' => $favorite], 'Producto añadido a favoritos.', 201);
     }
 
     #[OA\Delete(
@@ -114,11 +116,11 @@ class FavoriteController extends Controller
             ->first();
 
         if (!$favorite) {
-            return response()->json(['message' => 'Favorito no encontrado.'], 404);
+            return $this->errorResponse('Favorito no encontrado.', 404);
         }
 
         $favorite->delete();
 
-        return response()->json(['message' => 'Producto eliminado de favoritos.']);
+        return $this->successResponse(null, 'Producto eliminado de favoritos.');
     }
 }

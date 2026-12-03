@@ -27,14 +27,17 @@ class AuthTest extends TestCase
 
         $response->assertStatus(201)
             ->assertJsonStructure([
+                'success',
                 'message',
-                'user' => [
-                    'id',
-                    'name',
-                    'email',
+                'data' => [
+                    'user' => [
+                        'id',
+                        'name',
+                        'email',
+                    ],
+                    'token',
+                    'type',
                 ],
-                'token',
-                'type',
             ]);
 
         $this->assertDatabaseHas('users', [
@@ -90,14 +93,17 @@ class AuthTest extends TestCase
 
         $response->assertStatus(200)
             ->assertJsonStructure([
+                'success',
                 'message',
-                'user' => [
-                    'id',
-                    'name',
-                    'email',
+                'data' => [
+                    'user' => [
+                        'id',
+                        'name',
+                        'email',
+                    ],
+                    'token',
+                    'type',
                 ],
-                'token',
-                'type',
             ]);
     }
 

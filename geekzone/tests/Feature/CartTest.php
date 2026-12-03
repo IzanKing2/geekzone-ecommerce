@@ -24,9 +24,8 @@ class CartTest extends TestCase
 
         $response->assertStatus(200)
             ->assertJsonStructure([
-                'cart',
-                'total',
-                'items_count'
+                'success',
+                'data' => ['cart', 'total', 'items_count'],
             ]);
     }
 
@@ -44,10 +43,12 @@ class CartTest extends TestCase
         $response->assertStatus(201)
             ->assertJsonStructure([
                 'message',
-                'cart_item' => [
-                    'user_id',
-                    'product_id',
-                    'quantity',
+                'data' => [
+                    'cart_item' => [
+                        'user_id',
+                        'product_id',
+                        'quantity',
+                    ],
                 ],
             ]);
     }
@@ -70,8 +71,10 @@ class CartTest extends TestCase
         $response->assertStatus(200)
             ->assertJsonStructure([
                 'message',
-                'cart_item' => [
-                    'quantity',
+                'data' => [
+                    'cart_item' => [
+                        'quantity',
+                    ],
                 ],
             ]);
 

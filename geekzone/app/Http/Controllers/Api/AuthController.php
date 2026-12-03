@@ -60,14 +60,11 @@ class AuthController extends Controller
         ]);
 
         if ($validator->fails()) {
-            return response()->json([
-                'message' => 'Error de validación.',
-                'errors' => $validator->errors(),
-            ], 422);
+            return $this->validationErrorResponse($validator->errors());
         }
 
         if (!$this->verifyRecaptcha($request)) {
-            return response()->json(['message' => 'Verificación captcha fallida.'], 422);
+            return $this->errorResponse('Verificación captcha fallida.', 422);
         }
 
         $user = User::create([
@@ -82,12 +79,11 @@ class AuthController extends Controller
         // Generar token JWT para el usuario recién creado
         $token = JWTAuth::fromUser($user);
 
-        return $this->withSessionCookie(response()->json([
-            'message' => '¡Usuario registrado correctamente!',
+        return $this->withSessionCookie($this->successResponse([
             'user' => $user,
             'token' => $token,
             'type' => 'Bearer',
-        ], 201), $token);
+        ], '¡Usuario registrado correctamente!', 201), $token);
     }
 
     #[OA\Post(
@@ -131,14 +127,11 @@ class AuthController extends Controller
         ]);
 
         if ($validator->fails()) {
-            return response()->json([
-                'message' => 'Error de validación.',
-                'errors' => $validator->errors(),
-            ], 422);
+            return $this->validationErrorResponse($validator->errors());
         }
 
         if (!$this->verifyRecaptcha($request)) {
-            return response()->json(['message' => 'Verificación captcha fallida.'], 422);
+            return $this->errorResponse('Verificación captcha fallida.', 422);
         }
 
         // Intentar autenticar con email y password
@@ -146,19 +139,16 @@ class AuthController extends Controller
         $token = Auth::attempt($credentials);
 
         if (!$token) {
-            return response()->json([
-                'message' => 'Credenciales incorrectas. Verifica tu email y contraseña.',
-            ], 401);
+            return $this->errorResponse('Credenciales incorrectas. Verifica tu email y contraseña.', 401);
         }
 
         $token = JWTAuth::fromUser(Auth::user());
 
-        return $this->withSessionCookie(response()->json([
-            'message' => '¡Inicio de sesión exitoso!',
+        return $this->withSessionCookie($this->successResponse([
             'user' => Auth::user(),
             'token' => $token,
             'type' => 'Bearer',
-        ]), $token);
+        ], '¡Inicio de sesión exitoso!'), $token);
     }
 
     #[OA\Post(
@@ -178,9 +168,7 @@ class AuthController extends Controller
             // Token ya inválido o expirado: se cierra la sesión igualmente.
         }
 
-        return response()->json([
-            'message' => 'Sesión cerrada correctamente.',
-        ])->withCookie(cookie()->forget(self::COOKIE));
+        return $this->successResponse(null, 'Sesión cerrada correctamente.')->withCookie(cookie()->forget(self::COOKIE));
     }
 
     /**

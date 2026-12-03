@@ -357,7 +357,7 @@
                 pickerError(prefix, `Error ${res.status}: ${msg}`);
                 return;
             }
-            setPickerImage(prefix, json.image, file.name);
+            setPickerImage(prefix, json.data.image, file.name);
         } catch {
             area.classList.remove('uploading');
             pickerError(prefix, 'Error de red. Comprueba la conexión e inténtalo de nuevo.');

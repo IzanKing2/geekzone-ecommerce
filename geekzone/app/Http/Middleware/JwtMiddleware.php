@@ -25,16 +25,25 @@ class JwtMiddleware
 
             if (!$user) {
                 return response()->json([
-                    'message' => 'Usuario no encontrado',
-                ], 404);
+                'success' => false,
+                'message' => 'Usuario no encontrado',
+                'data' => null,
+                'errors' => null,
+            ], 404);
             }
         } catch (TokenExpiredException $e) {
             return response()->json([
+                'success' => false,
                 'message' => 'Token expirado',
+                'data' => null,
+                'errors' => null,
             ], 401);
         } catch (TokenInvalidException|JWTException $e) {
             return response()->json([
+                'success' => false,
                 'message' => 'Token no encontrado',
+                'data' => null,
+                'errors' => null,
             ], 401);
         }
 

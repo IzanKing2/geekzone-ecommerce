@@ -45,11 +45,11 @@ class CartController extends Controller
             $total += $item->product->price * $item->quantity;
         }
 
-        return response()->json([
+        return $this->successResponse([
             'cart' => $items,
             'total' => round($total, 2),
             'items_count' => $items->count(),
-        ], 200);
+        ]);
     }
 
     #[OA\Post(
@@ -85,10 +85,7 @@ class CartController extends Controller
         ]);
 
         if ($validator->fails()) {
-            return response()->json([
-                'message' => 'Error de validación.',
-                'errors' => $validator->errors(),
-            ], 422);
+            return $this->validationErrorResponse($validator->errors());
         }
 
         $user = Auth::user();
@@ -98,9 +95,7 @@ class CartController extends Controller
         $product = Product::find($request->product_id);
 
         if ($product->stock < $quantity) {
-            return response()->json([
-                'message' => 'No hay suficiente stock. Disponible: ' . $product->stock,
-            ], 400);
+            return $this->errorResponse('No hay suficiente stock. Disponible: ' . $product->stock, 400);
         }
 
         $item = Cart::where('user_id', $user->id)
@@ -120,10 +115,7 @@ class CartController extends Controller
 
         $item->load('product');
 
-        return response()->json([
-            'message' => 'Producto agregado al carrito correctamente.',
-            'cart_item' => $item,
-        ], 201);
+        return $this->successResponse(['cart_item' => $item], 'Producto agregado al carrito correctamente.', 201);
     }
 
     #[OA\Put(
@@ -161,10 +153,7 @@ class CartController extends Controller
         ]);
 
         if ($validator->fails()) {
-            return response()->json([
-                'message' => 'Error de validación.',
-                'errors' => $validator->errors(),
-            ], 422);
+            return $this->validationErrorResponse($validator->errors());
         }
 
         $user = Auth::user();
@@ -174,27 +163,20 @@ class CartController extends Controller
             ->first();
 
         if (!$item) {
-            return response()->json([
-                'message' => 'Item no encontrado en el carrito.',
-            ], 404);
+            return $this->errorResponse('Item no encontrado en el carrito.', 404);
         }
 
         $product = Product::find($item->product_id);
 
         if ($product->stock < $request->quantity) {
-            return response()->json([
-                'message' => 'No hay suficiente stock. Disponible: ' . $product->stock,
-            ], 400);
+            return $this->errorResponse('No hay suficiente stock. Disponible: ' . $product->stock, 400);
         }
 
         $item->quantity = $request->quantity;
         $item->save();
         $item->load('product');
 
-        return response()->json([
-            'message' => 'Cantidad actualizada correctamente.',
-            'cart_item' => $item,
-        ], 200);
+        return $this->successResponse(['cart_item' => $item], 'Cantidad actualizada correctamente.');
     }
 
     #[OA\Delete(
@@ -223,15 +205,11 @@ class CartController extends Controller
             ->first();
 
         if (!$item) {
-            return response()->json([
-                'message' => 'Item no encontrado en el carrito.',
-            ], 404);
+            return $this->errorResponse('Item no encontrado en el carrito.', 404);
         }
 
         $item->delete();
 
-        return response()->json([
-            'message' => 'Item eliminado del carrito correctamente.',
-        ], 200);
+        return $this->successResponse(null, 'Item eliminado del carrito correctamente.');
     }
 }
