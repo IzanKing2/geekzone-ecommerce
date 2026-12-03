@@ -7,7 +7,9 @@
     <title>GeekZone — Iniciar Sesión</title>
     <link rel="stylesheet" href="{{ asset('css/style.css') }}" />
     <link rel="stylesheet" href="{{ asset('css/login.css') }}" />
+    @if(config("services.recaptcha.site_key"))
     <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+    @endif
     <script src="{{ asset('js/auth.js') }}"></script>
 </head>
 
@@ -43,7 +45,9 @@
                         <span id="err-password" style="display:none;margin-top:.35rem;font-size:.8rem;color:#f87171;font-family:'Barlow Condensed',sans-serif;letter-spacing:.5px;"></span>
                     </div>
                     <div class="captcha" style="width:100%; display:flex; justify-content:center; margin:1.5rem 0;">
-                        <div class="g-recaptcha" data-sitekey="{{ config('services.recaptcha.site_key') }}"></div>
+                        @if(config("services.recaptcha.site_key"))
+                        <div class="g-recaptcha" data-sitekey="{{ config("services.recaptcha.site_key") }}"></div>
+                        @endif
                     </div>
                     <div class="remember-row">
                         <label class="checkbox-label">
@@ -62,6 +66,7 @@
 </body>
 
 <script>
+    const CAPTCHA_ON = @json((bool) config("services.recaptcha.site_key"));
     // ─── Ocultar loader cuando la página está lista ───
     const loginLoader = document.getElementById('page-loader');
     if (loginLoader) {
@@ -91,7 +96,7 @@
         submitBtn.disabled = true;
         submitBtn.textContent = 'Iniciando sesión…';
 
-        if (typeof grecaptcha === "undefined" || !grecaptcha.getResponse()) {
+        if (CAPTCHA_ON && (typeof grecaptcha === "undefined" || !grecaptcha.getResponse())) {
             const errorcaptcha = document.getElementById('err-general');
             errorcaptcha.textContent = "Por favor, completa el captcha.";
             errorcaptcha.style.display = 'block';
@@ -103,7 +108,7 @@
         const data = {
             email: document.getElementById('email').value,
             password: document.getElementById('password').value,
-            recaptcha_token: grecaptcha.getResponse()
+            recaptcha_token: (CAPTCHA_ON ? grecaptcha.getResponse() : null)
         };
 
         const response = await fetch('/api/login', {

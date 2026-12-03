@@ -7,7 +7,9 @@
     <title>GeekZone — Registrarse</title>
     <link rel="stylesheet" href="{{ asset('css/style.css') }}" />
     <link rel="stylesheet" href="{{ asset('css/register.css') }}" />
+    @if(config("services.recaptcha.site_key"))
     <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+    @endif
     <script src="{{ asset('js/auth.js') }}"></script>
 </head>
 
@@ -71,7 +73,9 @@
                         </div>
                     </div>
                     <div class="captcha" style="width:100%; display:flex; justify-content:center; margin:1.5rem 0;">
-                        <div class="g-recaptcha" data-sitekey="{{ config('services.recaptcha.site_key') }}"></div>
+                        @if(config("services.recaptcha.site_key"))
+                        <div class="g-recaptcha" data-sitekey="{{ config("services.recaptcha.site_key") }}"></div>
+                        @endif
                     </div>
                     <div class="form-group">
                         <label class="checkbox-label" style="margin-bottom:.8rem">
@@ -95,6 +99,7 @@
     </div>
 
     <script>
+        const CAPTCHA_ON = @json((bool) config("services.recaptcha.site_key"));
         // ─── Ocultar loader cuando la página está lista ───
         const registerLoader = document.getElementById('page-loader');
         if (registerLoader) {
@@ -188,7 +193,7 @@
 
             setLoading(true);
 
-            if (typeof grecaptcha === "undefined" || !grecaptcha.getResponse()) {
+            if (CAPTCHA_ON && (typeof grecaptcha === "undefined" || !grecaptcha.getResponse())) {
                 showGeneralError("Por favor, completa el captcha.");
                 setLoading(false);
                 return;
@@ -201,7 +206,7 @@
                 email:                 document.getElementById('email').value.trim(),
                 password:              document.getElementById('password').value,
                 password_confirmation: document.getElementById('passwordConfirm').value,
-                recaptcha_token:       grecaptcha.getResponse(),
+                recaptcha_token:       (CAPTCHA_ON ? grecaptcha.getResponse() : null),
             };
 
             try {

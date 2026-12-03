@@ -266,6 +266,8 @@ docker-compose exec app php artisan storage:link
 docker-compose exec app php artisan config:clear
 ```
 
+> Si `RECAPTCHA_SITE_KEY` está vacía (desarrollo local), el captcha se desactiva tanto en el formulario como en el servidor. Con claves reales se exige y se verifica en el backend.
+
 > Las claves de reCAPTCHA se leen mediante `config('services.recaptcha.site_key')` desde `config/services.php`, compatible con la caché de configuración de Laravel.
 
 ---
